@@ -1,0 +1,12 @@
+=== SECTION 4 : fenetres ===
+2371 mesures -> 17 fenetres de 256 (pas 128)
+  fenetre    0- 255 : duree 2.19 s, fs_win 116.59 Hz, dt max/median 1.08 (<1.5 ?) -> VALIDE
+  fenetre  128- 383 : duree 2.19 s, fs_win 116.59 Hz, dt max/median 1.08 (<1.5 ?) -> VALIDE
+  fenetre  256- 511 : duree 2.19 s, fs_win 116.59 Hz, dt max/median 1.08 (<1.5 ?) -> VALIDE
+  Nyquist = fs/2 = 58.3 Hz ; resolution FFT = fs/N = 0.455 Hz
+
+=== SECTION 5 : 4 features a la main (fenetre du milieu, axe x) ===
+stationary rms=0.00050 crest=3.691 dom=2.733 Hz bp=2.884e-08  | module: 0.00050 3.691 2.733 2.884e-08
+periodic   rms=0.05173 crest=3.474 dom=1.822 Hz bp=1.123e-03  | module: 0.05173 3.474 1.822 1.123e-03
+impact     rms=0.00241 crest=8.913 dom=8.656 Hz bp=7.589e-07  | module: 0.00241 8.913 8.656 7.589e-07
+-> results/tp01/sections4_5.png
