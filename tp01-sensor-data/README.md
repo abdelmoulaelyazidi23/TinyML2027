@@ -11,7 +11,7 @@ Compte rendu du [TP01 du cours TinyML2027](https://github.com/wld-code/TinyML202
 | Firmware | `imu_capture` 0.1.0 (compilé avec `arduino:mbed_nano@4.6.0`) |
 | Poste | MacBook Air Apple Silicon, macOS (Darwin 25.4.0) |
 | Python | 3.12.16 (environnement `uv` du cours), TensorFlow 2.21.0, NumPy 2.5.5 |
-| Dépôt du cours | `wld-code/TinyML2027`, commit `ff8c754` (30/11/2026) |
+| Dépôt du cours | `wld-code/TinyML2027`, commit `ff8c754` (30/11/2026) pour les sections 1 à 6, commit `31dc3b5` (04/12/2026) pour la section 7 |
 | Date des acquisitions | 1er décembre 2026 |
 
 Identification de la carte (sketch `board_identify` du tutoriel 02) :
@@ -34,6 +34,7 @@ verdict=nano33ble_sense_original
 | [`results/quality_report.md`](results/quality_report.md) | Rapport produit par `build_features` |
 | [`results/sections4_5_sortie.txt`](results/sections4_5_sortie.txt) | Sortie du recalcul à la main des sections 4 et 5 |
 | [`figures/`](figures/) | Signaux, fenêtre de Hann et PSD, nuage des caractéristiques, anomalies |
+| [`figures/plot_tp01/`](figures/plot_tp01/) | Figures produites par `tinyml2027.plot_tp01` (section 7) |
 | [`scripts/`](scripts/) | Scripts d'analyse ajoutés pour ce compte rendu |
 
 ## 1. Firmware d'acquisition
@@ -165,6 +166,50 @@ Le contrôle qualité vérifie l'acquisition (séquence, horodatages, lacunes), 
 
 Ces fenêtres portent l'étiquette `stationary` alors que le signal ressemble à un tapotement. Ce bruit d'étiquetage peut gêner le TP02. Il faudra soit les réenregistrer, soit en tenir compte dans l'analyse des erreurs.
 
+## 7. Tracé des signaux et des caractéristiques
+
+Section ajoutée à l'énoncé le 4 décembre 2026. Figures produites avec le script du cours, sur nos propres données :
+
+```sh
+uv run python -m tinyml2027.plot_tp01 signal s01_stationary_t01
+uv run python -m tinyml2027.plot_tp01 signal s01_periodic_t01
+uv run python -m tinyml2027.plot_tp01 signal s01_impact_t01
+uv run python -m tinyml2027.plot_tp01 features
+```
+
+```text
+17 fenêtres, 17 valides -> results/tp01/figures/signal_s01_stationary_t01.png
+17 fenêtres, 17 valides -> results/tp01/figures/signal_s01_periodic_t01.png
+17 fenêtres, 17 valides -> results/tp01/figures/signal_s01_impact_t01.png
+-> results/tp01/figures/features_boites.png
+-> results/tp01/figures/features_nuages.png
+```
+
+### Signaux de la session s01
+
+Chaque figure montre les trois axes, la bande des 17 fenêtres de 256 mesures (toutes vertes, donc valides) et l'évolution des quatre caractéristiques calculées sur l'axe x, avec un point au centre de chaque fenêtre. Le titre rappelle l'origine des données (`MESURE`), la cadence mesurée (116,6 Hz) et le verdict du contrôle qualité (`VALIDE`).
+
+![Signal s01 stationary](figures/plot_tp01/signal_s01_stationary_t01.png)
+
+![Signal s01 periodic](figures/plot_tp01/signal_s01_periodic_t01.png)
+
+*Glissement : la première fenêtre a une RMS nettement plus faible (environ 0,02 g contre 0,045 à 0,06 g ensuite), car le geste a démarré environ 1,7 s après le début de l'enregistrement. La fréquence dominante vaut 0,91 Hz sur la plupart des fenêtres, avec quelques sauts vers 1,8 à 4 Hz quand le rythme du geste est moins régulier.*
+
+![Signal s01 impact](figures/plot_tp01/signal_s01_impact_t01.png)
+
+### Distribution des caractéristiques par geste
+
+![Boîtes à moustaches des caractéristiques](figures/plot_tp01/features_boites.png)
+
+![Nuages de points des caractéristiques](figures/plot_tp01/features_nuages.png)
+
+Ces figures confirment la réponse à la question 2 :
+
+- `rms_g` et `band_power_g2` séparent le glissement des deux autres gestes, sans recouvrement des boîtes.
+- `crest_factor` sépare les tapotements (médiane 8,3) de l'immobilité (médiane 3,4).
+- `dominant_hz` est très concentrée autour de 0,91 Hz pour le glissement, mais très dispersée pour l'immobilité et les tapotements.
+- Les points isolés de `stationary` (crest factor de 11 à 12, RMS proche de 0,01 g) correspondent aux essais perturbés s02 et s03.
+
 ## Questions de compréhension
 
 **1. Pourquoi faisons-nous glisser la carte dans le sens du câble ?**
@@ -189,15 +234,37 @@ Une courbe relie les points entre eux et masque :
 
 Le contrôle qualité vérifie `seq`, `t_us` et les valeurs ligne par ligne. Sur nos 15 essais, il ne relève aucun de ces défauts. À l'inverse, il ne voit pas un geste mal exécuté (cas s02 et s03) : seule l'inspection des signaux et des caractéristiques le révèle.
 
-## Tests
+## Tests et essai de dépannage
+
+Tests d'acquisition lancés sur le Mac du poste de travail :
 
 ```sh
 uv run pytest tests/test_recording.py tests/test_capture_protocol.py
 ```
 
-Ces tests couvrent notamment les pertes d'échantillons et le protocole série. Avec `tests/test_features.py`, on obtient **28 passed**.
+```text
+tests/test_recording.py .......                                          [ 46%]
+tests/test_capture_protocol.py ........                                  [100%]
+============================== 15 passed in 0.35s ==============================
+```
 
-**Essai de dépannage prévu par le TP** (port occupé par le moniteur série, puis libéré) : **à réaliser**.
+Ces tests couvrent notamment les pertes d'échantillons et le protocole série.
+
+**Essai de dépannage.** Avec la carte branchée, nous avons interrogé le firmware pendant que le Serial Monitor de l'Arduino IDE était ouvert sur le même port, puis après l'avoir fermé.
+
+1. Serial Monitor ouvert :
+
+   ```text
+   ERREUR : la carte répond : ERREUR commande_inconnue uv rl.pyINFO
+   ```
+
+2. Serial Monitor fermé :
+
+   ```text
+   /dev/cu.usbmodem1101 : INFO firmware=imu_capture 0.1.0 board_revision=original imu=LSM9DS1 odr_nominal_hz=119.00
+   ```
+
+L'énoncé prévoit une erreur à l'ouverture du port. Sous macOS, l'Arduino IDE ne réserve pas le port pour lui seul : le script a donc pu l'ouvrir, et les deux programmes ont partagé la liaison série. Du texte provenant du moniteur (`uv rl.py`) s'est mêlé à la commande `INFO`, et le firmware a répondu `commande_inconnue`. Le symptôme diffère, mais la conclusion est la même : un seul programme doit utiliser le port à la fois. Une fois le moniteur fermé, `capture info` répond de nouveau par une ligne `INFO` correcte.
 
 ## Reproduire
 
@@ -206,5 +273,7 @@ Depuis la racine du dépôt du cours, avec ces données copiées dans `data/` :
 ```sh
 uv run python -m tinyml2027.build_features
 uv run python tp01_s45.py                      # sections 4 et 5
+uv run python -m tinyml2027.plot_tp01 signal s01_periodic_t01   # section 7
+uv run python -m tinyml2027.plot_tp01 features
 cd <ce dossier> && python scripts/analyse_tp01.py   # déciles, nuage, anomalies
 ```

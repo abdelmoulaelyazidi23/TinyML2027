@@ -8,6 +8,7 @@ Comptes rendus des TP du module **TinyML 2027**, réalisés sur une Arduino Nano
 | [TP01 — Du capteur au jeu de données](tp01-sensor-data/) | Enregistrer 3 gestes, contrôler la qualité, calculer 4 caractéristiques par fenêtre | ✅ Rendu |
 | TP02 — Entraînement et évaluation du modèle | Comparer trois modèles, évaluation sur la session réservée s05 | ⏳ À venir |
 | TP03 — Quantification et inférence sur la Nano | Conversion INT8, rejeu des fenêtres témoins, test en direct | ⏳ À venir |
+| Projet | Sujet à préciser | ⏳ À venir |
 
 ## Résultat principal du TP01
 
