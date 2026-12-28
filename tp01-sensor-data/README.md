@@ -11,7 +11,7 @@ Compte rendu du [TP01 du cours TinyML2027](https://github.com/wld-code/TinyML202
 | Firmware | `imu_capture` 0.1.0 (compilé avec `arduino:mbed_nano@4.6.0`) |
 | Poste | MacBook Air Apple Silicon, macOS (Darwin 25.4.0) |
 | Python | 3.12.16 (environnement `uv` du cours), TensorFlow 2.21.0, NumPy 2.5.5 |
-| Dépôt du cours | `wld-code/TinyML2027`, commit `ff8c754` (30/11/2026) pour les sections 1 à 6, commit `31dc3b5` (04/12/2026) pour la section 7 |
+| Outils du cours | [`wld-code/TinyML2027`](https://github.com/wld-code/TinyML2027) (firmware, scripts Python, tests) |
 | Date des acquisitions | 1er décembre 2026 |
 
 Identification de la carte (sketch `board_identify` du tutoriel 02) :
@@ -168,7 +168,7 @@ Ces fenêtres portent l'étiquette `stationary` alors que le signal ressemble à
 
 ## 7. Tracé des signaux et des caractéristiques
 
-Section ajoutée à l'énoncé le 4 décembre 2026. Figures produites avec le script du cours, sur nos propres données :
+Figures produites avec le script du cours `tinyml2027.plot_tp01`, sur nos propres données :
 
 ```sh
 uv run python -m tinyml2027.plot_tp01 signal s01_stationary_t01
